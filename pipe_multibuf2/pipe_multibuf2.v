@@ -7,6 +7,8 @@
 // o_up_rdy2  will fall once there is no more space available
 //
 // i_up_push has no effect if o_up_rdy2 is low
+//
+// all outputs are clock buffered
 
 
 module pipe_multibuf2 #(
@@ -97,14 +99,6 @@ module pipe_multibuf2 #(
 				o_dn_dat <= registers[ridx];
 
 		end
-		
-		//if(we && num_avail == (DEPTH-1)) 
-		//	o_dn_dat <= i_up_dat;
-		//else if ( dn_hs)
-		//	o_dn_dat <= registers[ridx_plus1];
-		//else
-		//	o_dn_dat <= registers[ridx];
-
 	end
 
 	always @(posedge i_clk) begin

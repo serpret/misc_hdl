@@ -154,6 +154,7 @@ module tb;
 	integer i;
 	integer i2;
 	reg [WIDTH-1:0] test_dat;
+	reg test_push;
 	integer rand_seed = 4; //chosen by fair dice roll. guaranteed to be random
 	initial begin
 		$dumpfile("sim_pipe_multibuf2.vcd");
@@ -183,7 +184,7 @@ module tb;
 		// full throughput with downstream open
 		test_num <= 8'h01;
 		tb_rdy <= 1'b1;
-		for( i=0; i<16; i=i+1) begin
+		for( i=0; i<32; i=i+1) begin
 			test_dat = $random(rand_seed);
 			push_uut( test_dat);
 		end
@@ -193,7 +194,7 @@ module tb;
 		test_num <= 8'h02;
 		A_push <= 1'b1;
 		en_random_rdy <= 1'b1;
-		for( i=0; i<16; i=i+1) begin
+		for( i=0; i<32; i=i+1) begin
 			test_dat = $random(rand_seed);
 			A_dat <= test_dat;
 			A_push <= 1'b1;
@@ -208,6 +209,48 @@ module tb;
 			//push_uut( test_dat);
 
 		end
+		en_random_rdy <= 1'b0;
+		tb_rdy <= 1'b1;
+		A_push <= 1'b0;
+
+		repeat(10) @(posedge clk);
+
+		// random throughput, downstream full open
+		test_num <= 8'h03;
+		for( i=0; i<32; i=i+1) begin
+			test_dat = $random(rand_seed);
+			A_dat <= test_dat;
+			A_push <= $random(rand_seed);
+			@(posedge clk);
+
+		end
+		A_push <= 1'b0;
+		repeat(10) @(posedge clk);
+
+		// random throughput, random downstream open
+		test_num <= 8'h04;
+		en_random_rdy <= 1'b1;
+		for( i=0; i<32; i=i+1) begin
+			test_dat = $random(rand_seed);
+			A_dat <= test_dat;
+			test_push = $random(rand_seed);
+			A_push <= test_push;
+
+			@(posedge clk);
+
+			if( test_push === 1'b1) begin
+				i2 = 0;
+				while (A_rdy2 !== 1'b1 && i2<64) begin
+					@(posedge clk);	
+					i2 = i2 +1;
+				end
+			end
+
+		end
+		en_random_rdy <= 1'b0;
+		tb_rdy <= 1'b1;
+		A_push <= 1'b0;
+
 		repeat(10) @(posedge clk);
 
 		$finish;
