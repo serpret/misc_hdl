@@ -6,25 +6,26 @@ module tb;
 	localparam WIDTH = 8;
 	localparam DEPTH_UUT1 = 4;
 	localparam DEPTH_UUT2 = 6;
-	localparam WIDTH_NUM1 = $clog2( DEPTH_UUT1);
-	localparam WIDTH_NUM2 = $clog2( DEPTH_UUT2);
+	localparam WIDTH_COUNT1 = $clog2( DEPTH_UUT1);
+	localparam WIDTH_COUNT2 = $clog2( DEPTH_UUT2);
 
-	reg                     clk = 1'b0;   
-	reg                     rst = 1'b1;
-	reg                     A_push     ;
-	wire                    A_rdy1     ;
-	wire                    A_rdy2     ;
-	reg    [WIDTH-1:0]      A_dat      ;
-	wire   [WIDTH_NUM1-1:0] A_num_avail;
-	wire                    B_val      ;
-	wire                    B_rdy1     ;
-	wire                    B_rdy2     ;
-	wire   [WIDTH-1:0]      B_dat      ;
-	wire                    B_push     ;
-	wire   [WIDTH_NUM2-1:0] B_num_avail;
-	wire                    C_val      ;
-	wire                    C_rdy      ;
-	wire   [WIDTH-1:0]      C_dat      ;
+	reg                      clk = 1'b0;   
+	reg                      rst = 1'b1;
+	reg  [ WIDTH_COUNT1-1:0] rdy_prog_count1;
+	reg                      A_val     ;
+	wire                     A_rdy     ;
+	wire                     A_rdy_prog;
+	reg    [WIDTH-1:0]       A_dat      ;
+
+	reg  [ WIDTH_COUNT1-1:0] rdy_prog_count2;
+	reg                      B_val     ;
+	wire                     B_rdy     ;
+	wire                     B_rdy_prog;
+	reg    [WIDTH-1:0]       B_dat      ;
+
+	wire                     C_val      ;
+	wire                     C_rdy      ;
+	wire   [WIDTH-1:0]       C_dat      ;
 
 	// ------ tb clock gen -----------------
 	always 
@@ -36,39 +37,39 @@ module tb;
 		.DEPTH(  DEPTH_UUT1)  //actual depth is DEPTH-1
 	
 	) uut1 (
-		.i_clk         (clk         ),
-		.i_rst         (rst         ),
-		.i_up_push     (A_push      ),
-		.o_up_rdy1     (A_rdy1      ),
-		.o_up_rdy2     (A_rdy2      ),
-		.i_up_dat      (A_dat       ),
-		.o_up_num_avail(A_num_avail ),
-		.o_dn_val      (B_val       ),
-		.i_dn_rdy      (B_rdy2      ),
-		.o_dn_dat      (B_dat       )     
-	
+		.i_clk           (clk),
+		.i_rst           (rst),
+		.i_rdy_prog_count(rdy_prog_count1),
+		.i_up_val        (A_val),
+		.o_up_rdy        (A_rdy),
+		.i_up_dat        (A_dat),
+		.o_up_rdy_prog   (A_rdy_prog),
+		.o_dn_val        (B_val),
+		.i_dn_rdy        (B_rdy),
+		.o_dn_dat        (B_dat)
 	);
-
-	assign B_push = B_val;
-
 
 	sync_fifo #(
 		.WIDTH(  WIDTH),
 		.DEPTH(  DEPTH_UUT2)  //actual depth is DEPTH-1
 	
 	) uut2 (
-		.i_clk         (clk         ),
-		.i_rst         (rst         ),
-		.i_up_push     (B_push      ),
-		.o_up_rdy1     (B_rdy1      ),
-		.o_up_rdy2     (B_rdy2      ),
-		.i_up_dat      (B_dat       ),
-		.o_up_num_avail(B_num_avail ),
-		.o_dn_val      (C_val       ),
-		.i_dn_rdy      (C_rdy       ),
-		.o_dn_dat      (C_dat       )     
-	
+		.i_clk           (clk),
+		.i_rst           (rst),
+		.i_rdy_prog_count(rdy_prog_count1),
+		.i_up_val        (B_val),
+		.o_up_rdy        (B_rdy),
+		.i_up_dat        (B_dat),
+		.o_up_rdy_prog   (B_rdy_prog),
+		.o_dn_val        (C_val),
+		.i_dn_rdy        (C_rdy),
+		.o_dn_dat        (C_dat)
 	);
+
+
+
+	sergy you left off around here
+
 
 	reg en_random_rdy = 1'b0;
 	reg tb_rdy;
